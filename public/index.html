@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark" />
+  <title>ECHOES — 100 Languages. One Picture.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Subtle ambient starfield backdrop for landing -->
+  <canvas id="ambientCanvas" class="ambient-canvas" aria-hidden="true"></canvas>
+
+  <!-- 1. COMPOSER VIEW -->
+  <div id="composerShell" class="app-shell">
+    <header class="top-bar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-name">ECHOES</span>
+      </div>
+    </header>
+
+    <main id="composerView" class="composer-view">
+      <section class="hero-intro">
+        <p class="eyebrow">TYPOGRAPHIC PORTRAIT STUDIO</p>
+        <h1 class="hero-title">
+          One phrase, a hundred tongues,<br />
+          <em>woven into your image.</em>
+        </h1>
+        <p class="hero-sub">
+          Enter a phrase and pick a picture. On submit, it launches immediately in
+          full screen — translating into 100 languages, zooming out, and constructing
+          your image out of every voice.
+        </p>
+      </section>
+
+      <form id="composerForm" class="composer-card" novalidate>
+        <div class="composer-grid">
+          <div class="field-group">
+            <div class="label-row">
+              <label for="phraseInput" class="field-label">Your phrase</label>
+              <span id="charCount" class="char-count">0 / 120</span>
+            </div>
+            <textarea
+              id="phraseInput"
+              class="phrase-input"
+              maxlength="120"
+              rows="3"
+              placeholder="Write something meaningful..."
+              required
+            ></textarea>
+
+            <div class="chip-row" aria-label="Example phrases">
+              <button type="button" class="phrase-chip" data-phrase="You are my universe">You are my universe</button>
+              <button type="button" class="phrase-chip" data-phrase="Love finds a way">Love finds a way</button>
+              <button type="button" class="phrase-chip" data-phrase="Remember the light">Remember the light</button>
+              <button type="button" class="phrase-chip" data-phrase="Forever begins now">Forever begins now</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="imageInput" class="field-label">Your picture</label>
+              <button type="button" id="sampleImageBtn" class="text-link-btn">Use sample art</button>
+            </div>
+
+            <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Browse or drop a picture">
+              <input
+                id="imageInput"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+                class="sr-only"
+              />
+
+              <div id="dropEmpty" class="drop-empty">
+                <div class="upload-icon-ring" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M4 16.5v1A2.5 2.5 0 0 0 6.5 20h11a2.5 2.5 0 0 0 2.5-2.5v-1" stroke-linecap="round" />
+                  </svg>
+                </div>
+                <p class="drop-title">Browse a picture or drop it here</p>
+                <p class="drop-hint">JPG, PNG, or WebP · Original aspect preserved</p>
+              </div>
+
+              <div id="dropPreview" class="drop-preview hidden">
+                <img id="previewThumb" alt="Selected picture preview" />
+                <div class="preview-meta">
+                  <span id="previewName" class="preview-name">photo.jpg</span>
+                  <span id="previewDims" class="preview-dims">1200 × 1600</span>
+                </div>
+                <button type="button" id="clearImageBtn" class="preview-remove" aria-label="Remove picture">✕</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <p id="formError" class="form-error" role="alert" aria-live="polite"></p>
+
+        <div class="composer-footer">
+          <p class="footer-note">
+            Starts full screen immediately · Download <strong>GIF</strong> or <strong>MP4</strong> in <strong>9:16</strong> or <strong>16:9</strong> at the end
+          </p>
+          <button type="submit" id="submitBtn" class="primary-btn">
+            <span>Create Design</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+              <path d="M5 12h14m0 0-5.5-5.5M19 12l-5.5 5.5" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <!-- 2. TRUE FULL-SCREEN CINEMA STAGE (NO CONTROLS DURING PLAYBACK) -->
+  <section id="stageView" class="stage-fullscreen hidden" aria-label="Full screen animation">
+    <canvas id="stageCanvas" aria-label="Animated 100-language typographic portrait"></canvas>
+
+    <!-- Shown ONLY after animation completes -->
+    <div id="finalDownloadBar" class="final-bar hidden" aria-live="polite">
+      <div class="final-bar-inner">
+        <div class="final-group" role="group" aria-label="Export aspect ratio">
+          <button type="button" class="pill-btn active" data-export-aspect="9:16">9:16</button>
+          <button type="button" class="pill-btn" data-export-aspect="16:9">16:9</button>
+        </div>
+
+        <div class="final-divider" aria-hidden="true"></div>
+
+        <div class="final-actions">
+          <button type="button" id="downloadMp4Btn" class="primary-btn compact">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 19h14" stroke-linecap="round" />
+            </svg>
+            <span>Download MP4</span>
+          </button>
+
+          <button type="button" id="downloadGifBtn" class="ghost-btn compact">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+              <path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M5 19h14" stroke-linecap="round" />
+            </svg>
+            <span>Download GIF</span>
+          </button>
+        </div>
+
+        <div class="final-divider" aria-hidden="true"></div>
+
+        <button type="button" id="newPieceBtn" class="ghost-btn compact">New</button>
+      </div>
+
+      <div id="exportStatus" class="export-status hidden">
+        <span id="exportStatusText">Preparing…</span>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
